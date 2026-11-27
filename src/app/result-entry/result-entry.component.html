@@ -150,7 +150,7 @@
           @if (resultForm.controls.resultValue.touched && resultForm.controls.resultValue.hasError('required')) {
             <small class="field-error">Result value is required.</small>
           } @else if (resultForm.controls.resultValue.touched && resultForm.controls.resultValue.hasError('maxlength')) {
-            <small class="field-error">Result value must be 200 characters or fewer.</small>
+            <small class="field-error">Result value must be 100 characters or fewer.</small>
           } @else if (resultForm.controls.resultValue.touched && resultForm.controls.resultValue.hasError('pattern')) {
             <small class="field-error">Enter a valid result value.</small>
           }

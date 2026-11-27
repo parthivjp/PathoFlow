@@ -25,7 +25,7 @@ export class ResultEntryComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly resultForm = this.formBuilder.nonNullable.group({
-    resultValue: ['', [Validators.required, Validators.maxLength(200), Validators.pattern(/\S/)]],
+    resultValue: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)]],
     technicianNotes: ['', Validators.maxLength(500)],
   });
   protected readonly pendingOrders = signal<TestOrder[]>([]);
@@ -103,16 +103,8 @@ export class ResultEntryComponent {
     this.selectedOrder.set(null);
     this.completedResult.set(null);
     this.errorState.set('');
-    this.service.getTodayOrders().subscribe({
-      next: (orders) => {
-        const order = orders.find((item) => String(item.id) === orderId);
-        if (!order) {
-          this.loading.set(false);
-          this.errorState.set('This order is not available in today’s order list.');
-          this.toast.error('Order not found in today’s orders');
-          return;
-        }
-
+    this.service.getOrder(orderId).subscribe({
+      next: (order) => {
         this.selectedOrder.set(order);
         this.service.getResult(orderId).subscribe({
           next: (result) => {

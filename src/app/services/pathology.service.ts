@@ -35,6 +35,12 @@ export class PathologyService {
     return this.http.post<TestOrder>(`${this.apiUrl}/orders`, order);
   }
 
+  getOrder(orderId: string | number): Observable<TestOrder> {
+    return this.http.get<TestOrder>(
+      `${this.apiUrl}/orders/${encodeURIComponent(String(orderId))}`,
+    );
+  }
+
   getResult(orderId: string | number): Observable<TestResult> {
     return this.http.get<TestResult>(
       `${this.apiUrl}/orders/${encodeURIComponent(String(orderId))}/result`,
