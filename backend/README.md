@@ -1,10 +1,10 @@
-# PathoFlow Backend
+﻿# PathoFlow Backend
 
 Spring Boot REST API for the PathoFlow pathology test, patient order, and result-entry workflows.
 
 ## Prerequisites
 
-- JDK 25 (LTS)
+- JDK 17 or later
 - Maven 3.9 or later
 - MySQL running on `localhost:3306`
 
@@ -14,51 +14,57 @@ The backend uses Spring Boot's embedded Tomcat on port `8080`. It does not requi
 
 ```text
 backend/
-├── pom.xml
-├── README.md
-└── src/main/
-    ├── java/com/pathoflow/api/
-    │   ├── PathoFlowApplication.java
-    │   ├── config/
-    │   │   ├── CorsConfig.java
-    │   │   └── SeedDataConfig.java
-    │   ├── controller/
-    │   │   ├── PathologyTestController.java
-    │   │   ├── TestOrderController.java
-    │   │   └── TestResultController.java
-    │   ├── dto/
-    │   │   ├── OrderRequest.java
-    │   │   ├── ResultRequest.java
-    │   │   ├── TestRequest.java
-    │   │   └── TestResultResponse.java
-    │   ├── entity/
-    │   │   ├── OrderStatus.java
-    │   │   ├── PathologyTest.java
-    │   │   ├── TestOrder.java
-    │   │   └── TestResult.java
-    │   ├── exception/
-    │   │   ├── ApiErrorResponse.java
-    │   │   ├── DuplicateResourceException.java
-    │   │   ├── GlobalExceptionHandler.java
-    │   │   └── ResourceNotFoundException.java
-    │   ├── repository/
-    │   │   ├── PathologyTestRepository.java
-    │   │   ├── TestOrderRepository.java
-    │   │   └── TestResultRepository.java
-    │   └── service/
-    │       ├── PathologyTestService.java
-    │       ├── TestOrderService.java
-    │       └── TestResultService.java
-    └── resources/
-        └── application.properties
+â”œâ”€â”€ pom.xml
+â”œâ”€â”€ README.md
+â””â”€â”€ src/main/
+    â”œâ”€â”€ java/com/pathoflow/api/
+    â”‚   â”œâ”€â”€ PathoFlowApplication.java
+    â”‚   â”œâ”€â”€ config/
+    â”‚   â”‚   â”œâ”€â”€ CorsConfig.java
+    â”‚   â”‚   â””â”€â”€ SeedDataConfig.java
+    â”‚   â”œâ”€â”€ controller/
+    â”‚   â”‚   â”œâ”€â”€ PathologyTestController.java
+    â”‚   â”‚   â”œâ”€â”€ TestOrderController.java
+    â”‚   â”‚   â””â”€â”€ TestResultController.java
+    â”‚   â”œâ”€â”€ dto/
+    â”‚   â”‚   â”œâ”€â”€ OrderRequest.java
+    â”‚   â”‚   â”œâ”€â”€ ResultRequest.java
+    â”‚   â”‚   â”œâ”€â”€ TestRequest.java
+    â”‚   â”‚   â””â”€â”€ TestResultResponse.java
+    â”‚   â”œâ”€â”€ entity/
+    â”‚   â”‚   â”œâ”€â”€ OrderStatus.java
+    â”‚   â”‚   â”œâ”€â”€ PathologyTest.java
+    â”‚   â”‚   â”œâ”€â”€ TestOrder.java
+    â”‚   â”‚   â””â”€â”€ TestResult.java
+    â”‚   â”œâ”€â”€ exception/
+    â”‚   â”‚   â”œâ”€â”€ ApiErrorResponse.java
+    â”‚   â”‚   â”œâ”€â”€ DuplicateResourceException.java
+    â”‚   â”‚   â”œâ”€â”€ GlobalExceptionHandler.java
+    â”‚   â”‚   â””â”€â”€ ResourceNotFoundException.java
+    â”‚   â”œâ”€â”€ repository/
+    â”‚   â”‚   â”œâ”€â”€ PathologyTestRepository.java
+    â”‚   â”‚   â”œâ”€â”€ TestOrderRepository.java
+    â”‚   â”‚   â””â”€â”€ TestResultRepository.java
+    â”‚   â””â”€â”€ service/
+    â”‚       â”œâ”€â”€ PathologyTestService.java
+    â”‚       â”œâ”€â”€ TestOrderService.java
+    â”‚       â””â”€â”€ TestResultService.java
+    â””â”€â”€ resources/
+        â””â”€â”€ application.properties
 ```
 
 ## Configure and run
 
-Edit `src/main/resources/application.properties` and replace the database password placeholder with the password for the local MySQL `root` account:
+Set the `DB_PASSWORD` environment variable in the same terminal before launching the application. This keeps the local MySQL password out of tracked files.
 
 ```properties
-spring.datasource.password=YOUR_PASSWORD
+spring.datasource.password=${DB_PASSWORD:YOUR_PASSWORD}
+```
+
+PowerShell:
+
+```powershell
+$env:DB_PASSWORD = "your-local-mysql-password"
 ```
 
 From the `backend` directory, start the API:

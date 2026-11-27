@@ -15,16 +15,22 @@
 | What you need | Version | Why |
 | --- | --- | --- |
 | Node.js and npm | Node 24.12 works with this project | Angular frontend |
-| JDK | 25, as configured in `backend/pom.xml` | Compile and run the backend |
+| JDK | 17 or later | Compile and run the Java 17 backend |
 | Maven | 3.9+ | Build and run Spring Boot |
 | MySQL | Running on `localhost:3306` | Store tests, orders, and results |
 
 ### 1. Set the database password
 
-Open [`backend/src/main/resources/application.properties`](backend/src/main/resources/application.properties) and replace `YOUR_PASSWORD` with the password for your local MySQL `root` account.
+Set the `DB_PASSWORD` environment variable in the terminal where you will run the backend. The checked-in value remains a placeholder, so the real database password is not stored in Git.
 
 ```properties
-spring.datasource.password=YOUR_PASSWORD
+spring.datasource.password=${DB_PASSWORD:YOUR_PASSWORD}
+```
+
+PowerShell (current terminal only):
+
+```powershell
+$env:DB_PASSWORD = "your-local-mysql-password"
 ```
 
 The configured JDBC URL creates `pathoflow_db` if it does not exist. Hibernate updates the schema on startup.
@@ -92,7 +98,7 @@ For the detailed layer and component diagrams, see the [architecture guide](.git
 | Layer | Technology | Responsibility |
 | --- | --- | --- |
 | Frontend | Angular 21.2, TypeScript 5.9, RxJS | Standalone screens, routes, reactive forms, typed API client, loading and toast states. |
-| HTTP API | Spring Boot 3.5.7, Java 25, Spring MVC | REST endpoints, request validation, CORS, and consistent JSON errors. |
+| HTTP API | Spring Boot 3.5.7, Java 17, Spring MVC | REST endpoints, request validation, CORS, and consistent JSON errors. |
 | Business logic | Spring services, Jakarta transactions | Test/order rules and atomic result entry. |
 | Persistence | Spring Data JPA, Hibernate, MySQL Connector/J | Entity relationships, sorting, search, locking, and SQL mapping. |
 | Database | MySQL, `pathoflow_db` | Durable test, order, and result records. |
