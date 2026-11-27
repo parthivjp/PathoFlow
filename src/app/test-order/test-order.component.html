@@ -1,0 +1,182 @@
+<section class="page-intro">
+  <div>
+    <p class="eyebrow">PATIENT SERVICES</p>
+    <h2>Test orders</h2>
+    <p class="intro-copy">Register a patient request and track today's lab work.</p>
+  </div>
+</section>
+
+<section class="card order-form-card" aria-labelledby="create-order-heading">
+  <div class="section-heading">
+    <div class="heading-icon" aria-hidden="true">＋</div>
+    <div>
+      <h3 id="create-order-heading">Create an order</h3>
+      <p>Patient and test details</p>
+    </div>
+  </div>
+
+  @if (lastCreatedOrderNumber()) {
+    <div class="created-order" role="status">
+      <span class="created-check" aria-hidden="true">✓</span>
+      <span>Order created</span>
+      <strong>{{ lastCreatedOrderNumber() }}</strong>
+      <button type="button" class="dismiss-created" aria-label="Dismiss order confirmation" (click)="lastCreatedOrderNumber.set('')">×</button>
+    </div>
+  }
+
+  <form [formGroup]="orderForm" (ngSubmit)="submitOrder()" novalidate>
+    <div class="order-fields">
+      <div class="field">
+        <label for="patient-name">Patient name <span aria-hidden="true">*</span></label>
+        <input id="patient-name" type="text" formControlName="patientName" placeholder="Enter patient's full name" autocomplete="name" />
+        @if (orderForm.controls.patientName.touched && orderForm.controls.patientName.hasError('required')) {
+          <small class="field-error">Patient name is required.</small>
+        } @else if (orderForm.controls.patientName.touched && orderForm.controls.patientName.hasError('minlength')) {
+          <small class="field-error">Enter at least 2 characters.</small>
+        } @else if (orderForm.controls.patientName.touched && orderForm.controls.patientName.hasError('maxlength')) {
+          <small class="field-error">Name must be 100 characters or fewer.</small>
+        } @else if (orderForm.controls.patientName.touched && orderForm.controls.patientName.hasError('pattern')) {
+          <small class="field-error">Enter a valid patient name.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="patient-phone">Phone number <span aria-hidden="true">*</span></label>
+        <input id="patient-phone" type="tel" formControlName="phone" placeholder="10-digit mobile number" autocomplete="tel" inputmode="numeric" />
+        @if (orderForm.controls.phone.touched && orderForm.controls.phone.hasError('required')) {
+          <small class="field-error">Phone number is required.</small>
+        } @else if (orderForm.controls.phone.touched && orderForm.controls.phone.invalid) {
+          <small class="field-error">Enter a valid 10-digit Indian mobile number.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="test-choice">Pathology test <span aria-hidden="true">*</span></label>
+        @if (loadingTests()) {
+          <div class="select-loading">Loading tests...</div>
+        } @else if (testsLoadError()) {
+          <div class="select-loading">{{ testsLoadError() }}</div>
+        } @else {
+          <select id="test-choice" formControlName="testId">
+            <option value="" disabled>Select a test</option>
+            @for (test of tests(); track test.id) {
+              <option [value]="test.id">{{ test.code }} - {{ test.name }} ({{ test.price | currency: 'INR':'symbol':'1.0-2':'en-IN' }})</option>
+            }
+          </select>
+        }
+        @if (orderForm.controls.testId.touched && orderForm.controls.testId.hasError('required')) {
+          <small class="field-error">Choose a pathology test.</small>
+        }
+        @if (!loadingTests() && !testsLoadError() && tests().length === 0) {
+          <small class="field-hint">Add a test in Test Master before creating an order.</small>
+        }
+      </div>
+      <div class="field">
+        <label for="order-date">Order date <span aria-hidden="true">*</span></label>
+        <input id="order-date" type="date" formControlName="orderDate" />
+        @if (orderForm.controls.orderDate.touched && orderForm.controls.orderDate.hasError('required')) {
+          <small class="field-error">Order date is required.</small>
+        }
+      </div>
+    </div>
+    <div class="form-actions">
+      <span class="required-note"><span aria-hidden="true">*</span> Required fields</span>
+      <button class="button button-primary" type="submit" [disabled]="orderForm.invalid || submitting() || loadingTests() || tests().length === 0">
+        @if (submitting()) {
+          <span class="button-spinner" aria-hidden="true"></span>
+          Creating...
+        } @else {
+          Create order <span aria-hidden="true">→</span>
+        }
+      </button>
+    </div>
+  </form>
+</section>
+
+<section class="orders-section" aria-labelledby="today-orders-heading">
+  <div class="orders-heading">
+    <div>
+      <p class="eyebrow">LIVE QUEUE</p>
+      <h3 id="today-orders-heading">Today's orders</h3>
+    </div>
+    <div class="order-filter">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" aria-label="Filter orders by patient or order number" placeholder="Patient or order no." [formControl]="filterControl" />
+      @if (filterControl.value) {
+        <button type="button" aria-label="Clear order filter" (click)="clearFilter()">×</button>
+      }
+    </div>
+  </div>
+
+  <div class="summary-grid" aria-label="Today's order summary">
+    <div class="summary-card">
+      <span class="summary-icon total-icon" aria-hidden="true">▤</span>
+      <div><span>Total today</span>      <strong>{{ orders().length }}</strong></div>
+    </div>
+    <div class="summary-card">
+      <span class="summary-icon pending-icon" aria-hidden="true">◷</span>
+      <div><span>Pending</span><strong>{{ pendingCount }}</strong></div>
+    </div>
+    <div class="summary-card">
+      <span class="summary-icon completed-icon" aria-hidden="true">✓</span>
+      <div><span>Completed</span><strong>{{ completedCount }}</strong></div>
+    </div>
+  </div>
+
+  <section class="card orders-card">
+    @if (loadingOrders()) {
+      <app-loader label="Loading today's orders..." />
+    } @else if (ordersLoadError()) {
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">!</span>
+        <strong>Unable to load today's orders</strong>
+        <span>{{ ordersLoadError() }}</span>
+      </div>
+    } @else if (filteredOrders.length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">▤</span>
+        <strong>{{ filterControl.value ? 'No matching orders' : 'No orders today' }}</strong>
+        <span>{{ filterControl.value ? 'Try another patient name or order number.' : 'New patient orders will appear here.' }}</span>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Order no.</th>
+              <th scope="col">Patient</th>
+              <th scope="col">Phone</th>
+              <th scope="col">Test</th>
+              <th scope="col">Date</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="action-column">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of filteredOrders; track order.id) {
+              <tr>
+                <td><span class="order-number">{{ order.orderNumber }}</span></td>
+                <td class="patient-cell">{{ order.patientName }}</td>
+                <td class="phone-cell">{{ order.phone }}</td>
+                <td>
+                  <span class="ordered-test">{{ order.test.name }}</span>
+                  <small class="ordered-code">{{ order.test.code }}</small>
+                </td>
+                <td>{{ order.orderDate | date: 'd MMM yyyy' }}</td>
+                <td>
+                  <span class="status-badge" [class.status-pending]="order.status === 'PENDING'" [class.status-completed]="order.status === 'COMPLETED'">
+                    <span class="status-dot"></span>{{ order.status === 'PENDING' ? 'Pending' : 'Completed' }}
+                  </span>
+                </td>
+                <td class="action-column">
+                  <a class="table-action" [routerLink]="['/results', order.id]">
+                    {{ order.status === 'PENDING' ? 'Enter result' : 'View result' }}
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

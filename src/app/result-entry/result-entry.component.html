@@ -1,0 +1,184 @@
+@if (loading()) {
+  <section class="card loading-card">
+    <app-loader label="Loading order details..." />
+  </section>
+} @else if (!selectedOrder()) {
+  <section class="page-intro">
+    <div>
+      <p class="eyebrow">LABORATORY WORKFLOW</p>
+      <h2>Result entry</h2>
+      <p class="intro-copy">Choose a pending test order to enter its result.</p>
+    </div>
+  </section>
+
+  @if (errorState()) {
+    <section class="card empty-state">
+      <span class="empty-icon" aria-hidden="true">!</span>
+      <strong>Unable to open this order</strong>
+      <span>{{ errorState() }}</span>
+      <a class="button button-secondary" routerLink="/orders">Back to test orders</a>
+    </section>
+  } @else if (pendingOrders().length === 0) {
+    <section class="card empty-state">
+      <span class="empty-icon" aria-hidden="true">✓</span>
+      <strong>All caught up</strong>
+      <span>There are no pending orders to process today.</span>
+      <a class="button button-secondary" routerLink="/orders">View today's orders</a>
+    </section>
+  } @else {
+    <section class="card picker-card" aria-labelledby="pending-orders-heading">
+      <div class="picker-heading">
+        <div>
+          <h3 id="pending-orders-heading">Pending orders</h3>
+          <p>Select an order to enter or review its result.</p>
+        </div>
+        <span class="count-badge">{{ pendingOrders().length }} waiting</span>
+      </div>
+      <div class="pending-list">
+        @for (order of pendingOrders(); track order.id) {
+          <a class="pending-order" [routerLink]="['/results', order.id]">
+            <span class="pending-icon" aria-hidden="true">◷</span>
+            <span class="pending-main">
+              <strong>{{ order.patientName }}</strong>
+              <span>{{ order.test.name }} <span class="separator">·</span> {{ order.test.code }}</span>
+            </span>
+            <span class="pending-order-number">{{ order.orderNumber }}</span>
+            <span class="pending-arrow" aria-hidden="true">→</span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+} @else if (selectedOrder(); as order) {
+  <section class="page-intro">
+    <div>
+      <p class="eyebrow">LABORATORY WORKFLOW</p>
+      <h2>{{ completedResult() ? 'Completed result' : 'Enter test result' }}</h2>
+      <p class="intro-copy">Review patient and reference details before recording the result.</p>
+    </div>
+    <a class="back-link no-print" routerLink="/orders">← Today's orders</a>
+  </section>
+
+  <section class="card order-summary" aria-labelledby="order-summary-heading">
+    <div class="summary-topline">
+      <div>
+        <p class="eyebrow">ORDER DETAILS</p>
+        <h3 id="order-summary-heading">{{ order.test.name }}</h3>
+        <span class="test-ident">{{ order.test.code }} <span>·</span> {{ order.test.sampleType }} sample</span>
+      </div>
+      <span class="status-badge" [class.status-pending]="order.status === 'PENDING'" [class.status-completed]="order.status === 'COMPLETED'">
+        <span class="status-dot"></span>{{ order.status === 'PENDING' ? 'Pending' : 'Completed' }}
+      </span>
+    </div>
+    <div class="summary-details">
+      <div><span>Order number</span><strong>{{ order.orderNumber }}</strong></div>
+      <div><span>Patient name</span><strong>{{ order.patientName }}</strong></div>
+      <div><span>Phone number</span><strong>{{ order.phone }}</strong></div>
+      <div class="reference-range"><span>Normal range</span><strong>{{ order.test.normalRange }}</strong></div>
+    </div>
+  </section>
+
+  @if (completedResult(); as result) {
+    <section class="card completed-card" aria-labelledby="completed-result-heading">
+      <div class="result-heading">
+        <div class="result-heading-mark" aria-hidden="true">✓</div>
+        <div>
+          <h3 id="completed-result-heading">Completed result</h3>
+          <p>Recorded {{ result.completedAt | date: 'd MMM yyyy, h:mm a' }}</p>
+        </div>
+        <span class="status-badge status-completed"><span class="status-dot"></span>Completed</span>
+      </div>
+      <div class="result-reading">
+        <span>Result value</span>
+        <strong>{{ result.resultValue }}</strong>
+        <small>Reference range: {{ order.test.normalRange }}</small>
+      </div>
+      <div class="notes-block">
+        <span>Technician notes</span>
+        <p>{{ result.technicianNotes || 'No technician notes added.' }}</p>
+      </div>
+      <div class="result-actions no-print">
+        <button class="button button-primary" type="button" (click)="printReport()">Print report <span aria-hidden="true">↗</span></button>
+      </div>
+
+      <article class="print-report" aria-label="Printable pathology report">
+        <header class="print-header">
+          <div class="print-brand-mark" aria-hidden="true">P</div>
+          <div>
+            <h1>PathoFlow Diagnostics</h1>
+            <p>Pathology Laboratory Test Report</p>
+          </div>
+        </header>
+        <div class="print-title">
+          <h2>Laboratory Report</h2>
+          <span>Order {{ order.orderNumber }}</span>
+        </div>
+        <div class="print-patient-grid">
+          <div><span>Patient name</span><strong>{{ order.patientName }}</strong></div>
+          <div><span>Phone</span><strong>{{ order.phone }}</strong></div>
+          <div><span>Test date</span><strong>{{ order.orderDate | date: 'd MMM yyyy' }}</strong></div>
+          <div><span>Completed</span><strong>{{ result.completedAt | date: 'd MMM yyyy, h:mm a' }}</strong></div>
+        </div>
+        <table class="print-result-table">
+          <thead><tr><th>Test</th><th>Sample</th><th>Result</th><th>Normal range</th></tr></thead>
+          <tbody><tr><td>{{ order.test.name }} ({{ order.test.code }})</td><td>{{ order.test.sampleType }}</td><td><strong>{{ result.resultValue }}</strong></td><td>{{ order.test.normalRange }}</td></tr></tbody>
+        </table>
+        <div class="print-notes"><strong>Technician notes</strong><p>{{ result.technicianNotes || 'No technician notes added.' }}</p></div>
+        <div class="signature-line"><span>Authorized technician</span></div>
+        <footer class="print-footer">This report was generated by PathoFlow Diagnostics.</footer>
+      </article>
+    </section>
+  } @else if (order.status === 'COMPLETED') {
+    <section class="card empty-state error-state">
+      <span class="empty-icon" aria-hidden="true">!</span>
+      <strong>Completed result unavailable</strong>
+      <span>{{ errorState() || 'This order is marked completed, but its result could not be retrieved.' }}</span>
+      <a class="button button-secondary" routerLink="/orders">Back to test orders</a>
+    </section>
+  } @else {
+    <section class="card entry-card" aria-labelledby="result-form-heading">
+      <div class="entry-heading">
+        <div>
+          <h3 id="result-form-heading">Enter result</h3>
+          <p>Compare the result with the normal range shown above.</p>
+        </div>
+      </div>
+      <form [formGroup]="resultForm" (ngSubmit)="submitResult()" novalidate>
+        <div class="field">
+          <label for="result-value">Result value <span aria-hidden="true">*</span></label>
+          <input id="result-value" type="text" formControlName="resultValue" placeholder="Enter measured result" autocomplete="off" />
+          @if (resultForm.controls.resultValue.touched && resultForm.controls.resultValue.hasError('required')) {
+            <small class="field-error">Result value is required.</small>
+          } @else if (resultForm.controls.resultValue.touched && resultForm.controls.resultValue.hasError('maxlength')) {
+            <small class="field-error">Result value must be 200 characters or fewer.</small>
+          } @else if (resultForm.controls.resultValue.touched && resultForm.controls.resultValue.hasError('pattern')) {
+            <small class="field-error">Enter a valid result value.</small>
+          }
+        </div>
+        <div class="field">
+          <div class="notes-label-row">
+            <label for="technician-notes">Technician notes <span class="optional">(optional)</span></label>
+            <span class="character-count" [class.count-limit]="resultForm.controls.technicianNotes.value.length >= 500">
+              {{ resultForm.controls.technicianNotes.value.length }} / 500
+            </span>
+          </div>
+          <textarea id="technician-notes" formControlName="technicianNotes" rows="4" maxlength="500" placeholder="Add any observations or notes for this report..."></textarea>
+          @if (resultForm.controls.technicianNotes.touched && resultForm.controls.technicianNotes.hasError('maxlength')) {
+            <small class="field-error">Notes must be 500 characters or fewer.</small>
+          }
+        </div>
+        <div class="form-footer">
+          <span class="save-hint"><span aria-hidden="true">ⓘ</span> Saving marks this order as completed.</span>
+          <button class="button button-primary" type="submit" [disabled]="resultForm.invalid || submitting()">
+            @if (submitting()) {
+              <span class="button-spinner" aria-hidden="true"></span>
+              Saving...
+            } @else {
+              Save &amp; mark completed <span aria-hidden="true">✓</span>
+            }
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+}
